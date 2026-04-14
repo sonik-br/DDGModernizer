@@ -349,8 +349,56 @@ namespace DDGModernizer
             File.Copy(exePath, patchExePath);
 
             // Go through each module's injections and inject the bytes
-            FileStream file = File.Open(patchExePath, FileMode.Open, FileAccess.ReadWrite);
+            using (FileStream file = File.Open(patchExePath, FileMode.Open, FileAccess.ReadWrite))
+            {
+                // Apply patches to new file
+                applyPatches(file);
+            }
 
+            // Launch the patched EXE
+            var process = new Process
+            {
+                StartInfo = new ProcessStartInfo
+                {
+                    FileName = patchExePath,
+                    WorkingDirectory = workingDir
+                }
+            };
+
+            process.Start();
+            process.WaitForExit();
+
+            // Clean up
+            File.Delete(patchExePath);
+            Directory.Delete(tempDir);
+        }
+
+        #endregion
+
+        #region Save
+        public void PatchAndSave(string originalExePath, string newExePath)
+        {
+            // Load original file into memory
+            byte[] fileBytes = File.ReadAllBytes(originalExePath);
+            using (MemoryStream ms = new MemoryStream(fileBytes))
+            {
+                // Apply patches to memory loaded file
+                applyPatches(ms);
+                
+                // Save modified file
+                ms.Position = 0;
+                using (FileStream fileStream = new FileStream(newExePath, FileMode.Create, FileAccess.Write))
+                {
+                    ms.CopyTo(fileStream);
+                }
+            }
+        }
+        #endregion
+
+        #region Apply
+        void applyPatches(Stream file)
+        {
+            // Go through each module's injections and inject the bytes
             foreach (var module in moduleList)
             {
                 if (module.enabled == false)
@@ -392,27 +440,7 @@ namespace DDGModernizer
                     file.Write(preppedBytes, 0, preppedBytes.Length);
                 }
             }
-
-            file.Close();
-
-            // Launch the patched EXE
-            var process = new Process
-            {
-                StartInfo = new ProcessStartInfo
-                {
-                    FileName = patchExePath,
-                    WorkingDirectory = workingDir
-                }
-            };
-
-            process.Start();
-            process.WaitForExit();
-
-            // Clean up
-            File.Delete(patchExePath);
-            Directory.Delete(tempDir);
         }
-
         #endregion
     }
 }

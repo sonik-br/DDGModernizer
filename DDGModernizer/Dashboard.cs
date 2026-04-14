@@ -226,6 +226,8 @@ namespace DDGModernizer
 
             button_Go.Enabled = enabled;
 
+            button_PatchSave.Enabled = enabled;
+
             button_GameConfig.Enabled = Directory.Exists(textBox_GameFolder.Text);
 
             checkBox_Borderless.Enabled = (currentVersion == DDGVersion.PRO_2 || currentVersion == DDGVersion.FINAL);
@@ -235,19 +237,7 @@ namespace DDGModernizer
         {
             try
             {
-                Patcher patcher = new Patcher(currentVersion);
-
-                patcher.SetModuleEnabled(Patcher.MODULE_KEY_ASPECT, checkBox_AspectEnable.Checked);
-                patcher.SetModuleArg(Patcher.MODULE_KEY_ASPECT, "AspectX", (float)upDown_XAspect.Value);
-                patcher.SetModuleArg(Patcher.MODULE_KEY_ASPECT, "AspectY", (float)upDown_YAspect.Value);
-                patcher.SetModuleArg(Patcher.MODULE_KEY_ASPECT, "AspectRatio", (float)upDown_WinX.Value / (float)upDown_WinY.Value);
-                patcher.SetModuleArg(Patcher.MODULE_KEY_ASPECT, "WinZoom", (float)upDown_WinZoom.Value);
-
-                patcher.SetModuleEnabled(Patcher.MODULE_KEY_DRAW_DISTANCE, checkBox_DrawDistEnable.Checked);
-                patcher.SetModuleArg(Patcher.MODULE_KEY_DRAW_DISTANCE, "RendPow", (float)upDown_RendPow.Value);
-
-                patcher.SetModuleEnabled(Patcher.MODULE_KEY_BORDERLESS, checkBox_Borderless.Checked);
-
+                Patcher patcher = createAndConfigurePatcher();
                 patcher.PatchAndRun(textBox_EXEPath.Text, textBox_GameFolder.Text);
             }
             catch (Exception exception)
@@ -423,7 +413,10 @@ namespace DDGModernizer
             switch (currentVersion)
             {
                 case DDGVersion.FINAL:
-                    path = Path.Combine(textBox_GameFolder.Text, "dgfncal.exe");
+                    // Check for translated file, with fall back to original file
+                    path = Path.Combine(textBox_GameFolder.Text, "ddgfncal.exe");
+                    if (!File.Exists(path))
+                        path = Path.Combine(textBox_GameFolder.Text, "dgfncal.exe");
                     break;
 
                 case DDGVersion.PRO_2:
@@ -451,6 +444,66 @@ namespace DDGModernizer
             }
         }
 
+        #endregion
+
+        #region Patch and Save Button
+        private void button_PatchSave_Click(object sender, EventArgs e)
+        {
+            string filePath = null;
+            try
+            {
+                using (SaveFileDialog openFileDialog = new SaveFileDialog())
+                {
+                    openFileDialog.InitialDirectory = Path.GetDirectoryName(textBox_EXEPath.Text);
+                    openFileDialog.FileName = $"{Path.GetFileNameWithoutExtension(textBox_EXEPath.Text)}_patched{Path.GetExtension(textBox_EXEPath.Text)}";
+                    openFileDialog.Filter = "exe files (*.exe)|*.exe|All files (*.*)|*.*";
+                    openFileDialog.FilterIndex = 2;
+                    openFileDialog.RestoreDirectory = true;
+
+                    if (openFileDialog.ShowDialog() == DialogResult.OK)
+                    {
+                        if (textBox_EXEPath.Text.Equals(openFileDialog.FileName, StringComparison.OrdinalIgnoreCase))
+                            throw new Exception("Can't save over original executable!");
+                        filePath = openFileDialog.FileName;
+                    }
+                }
+
+                if (!string.IsNullOrWhiteSpace(filePath))
+                {
+                    Patcher patcher = createAndConfigurePatcher();
+                    patcher.PatchAndSave(textBox_EXEPath.Text, filePath);
+                    MessageBox.Show("Success!", "Done", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+            catch (Exception exception)
+            {
+                // Delete new file in case of error
+                if (!string.IsNullOrWhiteSpace(filePath) && File.Exists(filePath))
+                    try { File.Delete(filePath); } catch { }
+
+                MessageBox.Show(exception.Message);
+            }
+        }
+        #endregion
+
+        #region Configure Patcher
+        Patcher createAndConfigurePatcher()
+        {
+            Patcher patcher = new Patcher(currentVersion);
+
+            patcher.SetModuleEnabled(Patcher.MODULE_KEY_ASPECT, checkBox_AspectEnable.Checked);
+            patcher.SetModuleArg(Patcher.MODULE_KEY_ASPECT, "AspectX", (float)upDown_XAspect.Value);
+            patcher.SetModuleArg(Patcher.MODULE_KEY_ASPECT, "AspectY", (float)upDown_YAspect.Value);
+            patcher.SetModuleArg(Patcher.MODULE_KEY_ASPECT, "AspectRatio", (float)upDown_WinX.Value / (float)upDown_WinY.Value);
+            patcher.SetModuleArg(Patcher.MODULE_KEY_ASPECT, "WinZoom", (float)upDown_WinZoom.Value);
+
+            patcher.SetModuleEnabled(Patcher.MODULE_KEY_DRAW_DISTANCE, checkBox_DrawDistEnable.Checked);
+            patcher.SetModuleArg(Patcher.MODULE_KEY_DRAW_DISTANCE, "RendPow", (float)upDown_RendPow.Value);
+
+            patcher.SetModuleEnabled(Patcher.MODULE_KEY_BORDERLESS, checkBox_Borderless.Checked);
+
+            return patcher;
+        }
         #endregion
     }
 }

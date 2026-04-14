@@ -65,6 +65,7 @@ namespace DDGModernizer
             this.groupBox4 = new System.Windows.Forms.GroupBox();
             this.checkBox_Borderless = new System.Windows.Forms.CheckBox();
             this.button_GameConfig = new System.Windows.Forms.Button();
+            this.button_PatchSave = new System.Windows.Forms.Button();
             this.groupBox1.SuspendLayout();
             this.groupBox2.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.upDown_WinZoom)).BeginInit();
@@ -515,7 +516,7 @@ namespace DDGModernizer
             // button_GameConfig
             // 
             this.button_GameConfig.Enabled = false;
-            this.button_GameConfig.Location = new System.Drawing.Point(13, 371);
+            this.button_GameConfig.Location = new System.Drawing.Point(13, 345);
             this.button_GameConfig.Name = "button_GameConfig";
             this.button_GameConfig.Size = new System.Drawing.Size(157, 23);
             this.button_GameConfig.TabIndex = 27;
@@ -523,11 +524,23 @@ namespace DDGModernizer
             this.button_GameConfig.UseVisualStyleBackColor = true;
             this.button_GameConfig.Click += new System.EventHandler(this.button_GameConfig_Click);
             // 
+            // button_PatchSave
+            // 
+            this.button_PatchSave.Enabled = false;
+            this.button_PatchSave.Location = new System.Drawing.Point(13, 371);
+            this.button_PatchSave.Name = "button_PatchSave";
+            this.button_PatchSave.Size = new System.Drawing.Size(157, 23);
+            this.button_PatchSave.TabIndex = 28;
+            this.button_PatchSave.Text = "Patch and Save EXE";
+            this.button_PatchSave.UseVisualStyleBackColor = true;
+            this.button_PatchSave.Click += new System.EventHandler(this.button_PatchSave_Click);
+            // 
             // Dashboard
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(352, 401);
+            this.Controls.Add(this.button_PatchSave);
             this.Controls.Add(this.button_GameConfig);
             this.Controls.Add(this.groupBox4);
             this.Controls.Add(this.button_Go);
@@ -596,6 +609,7 @@ namespace DDGModernizer
         private System.Windows.Forms.GroupBox groupBox4;
         private System.Windows.Forms.CheckBox checkBox_Borderless;
         private System.Windows.Forms.Button button_GameConfig;
+        private System.Windows.Forms.Button button_PatchSave;
     }
 }
 

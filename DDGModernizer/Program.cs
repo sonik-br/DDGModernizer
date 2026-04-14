@@ -14,6 +14,8 @@ namespace DDGModernizer
         [STAThread]
         static void Main()
         {
+            // Force en-Us to avoid decimal parsing errors
+            System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo("en-Us");
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new Dashboard());
